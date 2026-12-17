@@ -1,7 +1,8 @@
 name: Publish Python SDK
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'retry-v*']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -20,6 +21,8 @@ jobs:
           python3 -m unittest
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip wheel --no-deps --wheel-dir dist .
-          test -f "dist/findemailapi-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+          version=$(python3 -c 'import configparser; c=configparser.ConfigParser(); c.read("setup.cfg"); print(c["metadata"]["version"])')
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "${GITHUB_REF_NAME#retry-}" = "v$version"; fi
+          test -f "dist/findemailapi-$version-py3-none-any.whl"
       - name: Publish through PyPI trusted publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
