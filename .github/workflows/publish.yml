@@ -1,0 +1,25 @@
+name: Publish Python SDK
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test and build the release
+        run: |
+          python3 -m unittest
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip wheel --no-deps --wheel-dir dist .
+          test -f "dist/findemailapi-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - name: Publish through PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

@@ -5,7 +5,7 @@ Find work emails, verify batches and check domain mail records. Requires Python 
 ## Run a free check
 
 ```sh
-python -m pip install git+https://github.com/findemailapi/findemailapi-python.git
+python -m pip install findemailapi
 ```
 
 ```python
